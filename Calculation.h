@@ -3,104 +3,120 @@
 #define _USE_MATH_DEFINES
 #include <cmath>
 #include <assert.h>
+struct Vector3 {
+	float x, y, z;
+	Vector3 operator+(const Vector3& other) const {
+		return Vector3(x + other.x, y + other.y, z + other.z);
+	}
+	Vector3 operator-(const Vector3& other) const {
+		return Vector3(x - other.x, y - other.y, z - other.z);
+	}
+	Vector3 operator*(float scalar) const {
+		return Vector3(x * scalar, y * scalar, z * scalar);
+	}
+	float operator*(const Vector3& other) const {
+		return x * other.x + y * other.y + z * other.z;
+	}
+	Vector3 operator/(float scalar) const {
+		return Vector3(x / scalar, y / scalar, z / scalar);
+	}
+	Vector3 operator-() const {
+		return Vector3(-x, -y, -z);
+	}
+};
 
+struct Matrix4x4 {
+	float m[4][4];
+	Matrix4x4 operator+(const Matrix4x4& other) const {
+		Matrix4x4 result;
+		for (int i = 0; i < 4; ++i) {
+			for (int j = 0; j < 4; ++j) {
+				result.m[i][j] = m[i][j] + other.m[i][j];
+			}
+		}
+		return result;
+	}
+
+	Matrix4x4 operator-(const Matrix4x4& other) const {
+		Matrix4x4 result;
+		for (int i = 0; i < 4; ++i) {
+			for (int j = 0; j < 4; ++j) {
+				result.m[i][j] = m[i][j] - other.m[i][j];
+			}
+		}
+		return result;
+	}
+
+	Matrix4x4 operator*(const Matrix4x4& other) const {
+		Matrix4x4 result;
+		for (int i = 0; i < 4; ++i) {
+			for (int j = 0; j < 4; ++j) {
+				result.m[i][j] = 0.0f;
+				for (int k = 0; k < 4; ++k) {
+					result.m[i][j] += m[i][k] * other.m[k][j];
+				}
+			}
+		}
+		return result;
+	}
+};
+
+struct Sphere {
+	Vector3 center;
+	float radius;
+	int	color;
+};
+
+struct Segment {
+	Vector3 origin;
+	Vector3 diff;
+	uint32_t color;
+};
+
+struct Plane {
+	Vector3 normal;
+	float distance;
+	uint32_t color;
+};
+struct PlaneSegmentCollisionInfo {
+	bool hit;
+	Vector3 hitPoint;
+	float t;
+};
+
+struct Triangle {
+	Vector3 vertices[3];
+	uint32_t color;
+};
+
+struct AABB {
+	Vector3 min;
+	Vector3 max;
+	uint32_t color;
+};
+
+	struct Quaternion {
+		float x, y, z, w;
+
+		// コンストラクタ
+		Quaternion() : x(0.0f), y(0.0f), z(0.0f), w(1.0f) {}
+		Quaternion(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {}
+
+		// 加算
+		Quaternion operator+(const Quaternion& other) const {
+			return Quaternion(x + other.x, y + other.y, z + other.z, w + other.w);
+		}
+		// 減算
+		Quaternion operator-(const Quaternion& other) const {
+			return Quaternion(x - other.x, y - other.y, z - other.z, w - other.w);
+		}
+		// スカラー倍
+		Quaternion operator*(float scalar) const {
+			return Quaternion(x * scalar, y * scalar, z * scalar, w * scalar);
+		}
+	};
 class Calculation{
 public:
-
-	struct Vector3{
-		float x, y, z;
-		Vector3 operator+(const Vector3& other) const {
-			return Vector3(x + other.x, y + other.y, z + other.z);
-		}
-		Vector3 operator-(const Vector3& other) const {
-			return Vector3(x - other.x, y - other.y, z - other.z);
-		}
-		Vector3 operator*(float scalar) const {
-			return Vector3(x * scalar, y * scalar, z * scalar);
-		}
-		float operator*(const Vector3& other) const {
-			return x * other.x + y * other.y + z * other.z;
-		}
-		Vector3 operator/(float scalar) const {
-			return Vector3(x / scalar, y / scalar, z / scalar);
-		}
-		Vector3 operator-() const {
-	        return Vector3(-x, -y, -z);		
-		}
-	};
-
-	struct Matrix4x4 {
-		float m[4][4];
-		Matrix4x4 operator+(const Matrix4x4& other) const {
-			Matrix4x4 result;
-			for (int i = 0; i < 4; ++i) {
-				for (int j = 0; j < 4; ++j) {
-					result.m[i][j] = m[i][j] + other.m[i][j];
-				}
-			}
-			return result;
-		}
-
-		Matrix4x4 operator-(const Matrix4x4& other) const {
-			Matrix4x4 result;
-			for (int i = 0; i < 4; ++i) {
-				for (int j = 0; j < 4; ++j) {
-					result.m[i][j] = m[i][j] - other.m[i][j];
-				}
-			}
-			return result;
-		}
-
-		Matrix4x4 operator*(const Matrix4x4& other) const {
-			Matrix4x4 result;
-			for (int i = 0; i < 4; ++i) {
-				for (int j = 0; j < 4; ++j) {
-					result.m[i][j] = 0.0f;
-					for (int k = 0; k < 4; ++k) {
-						result.m[i][j] += m[i][k] * other.m[k][j];
-					}
-				}
-			}
-			return result;
-		}
-	};
-
-	struct Sphere {
-		Vector3 center;
-		float radius;
-		int	color;
-	};
-
-	struct Segment{
-		Vector3 origin;
-		Vector3 diff;
-		uint32_t color;
-	};
-
-	struct Plane {
-		Vector3 normal;
-		float distance;
-		uint32_t color;
-	};
-	struct PlaneSegmentCollisionInfo {
-		bool hit;          
-		Vector3 hitPoint;   
-		float t;
-	};
-
-	struct Triangle {
-		Calculation::Vector3 vertices[3];
-		uint32_t color;
-	};
-
-	struct AABB{
-		Vector3 min;
-		Vector3 max;
-		uint32_t color;
-	};
-
-
-
 	Vector3 translate = {};
 	Vector3 scale = {};
 	Vector3 rotate = {};
@@ -126,6 +142,8 @@ public:
 
 	
 	void VectorScreenPrintf(int x, int y, const Vector3& vector, const char* label);
+
+	void QuaternionScreenPrintf(int x, int y, const Quaternion& quaternion, const char* label);
 
 
 	//１.行列の加法
@@ -199,6 +217,20 @@ public:
 	Matrix4x4 MakeRotateAxisAngle(const Vector3& axis, float angle);
 
 	Matrix4x4 DirectionToDirection(const Vector3& from, const Vector3& to);
+
+	// Quaternionの積
+	Quaternion Multiply(const Quaternion& lhs, const Quaternion& rhs);
+	// 単位Quaternionを返す
+	Quaternion IdentityQuaternion();
+	// 共役Quaternionを返す
+	Quaternion Conjugate(const Quaternion& quaternion);
+	// Quaternionのnormを返す
+	float Norm(const Quaternion& quaternion);
+	// 正規化されたQuaternionを返す
+	Quaternion Normalize(const Quaternion& quaternion);
+	// 逆Quaternionを返す
+	Quaternion Inverse(const Quaternion& quaternion);
+
 };
 
 

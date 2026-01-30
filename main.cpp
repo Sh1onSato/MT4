@@ -22,13 +22,15 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
 
 	Calculation* calculation = new Calculation();
 
-	Calculation::Vector3 from0 = calculation->Normalize(Calculation::Vector3{ 1.0f,0.7f,0.5f });
-	Calculation::Vector3 to0 = -from0;
-	Calculation::Vector3 from1 = calculation->Normalize(Calculation::Vector3{ -0.6f,0.9f,0.2f });
-	Calculation::Vector3 to1 = calculation->Normalize(Calculation::Vector3{ 0.4f,0.7f,-0.5f });
-	Calculation::Matrix4x4 rotateMatrix0 = { calculation->DirectionToDirection(calculation->Normalize(Calculation::Vector3{1.0f,0.0f,0.0f}),calculation->Normalize(Calculation::Vector3{-1.0f,0.0f,0.0f})) };
-	Calculation::Matrix4x4 rotateMatrix1 =  calculation->DirectionToDirection(from0,to0);
-	Calculation::Matrix4x4 rotateMatrix2 = calculation->DirectionToDirection(from1, to1);
+	Quaternion q1 = { 2.0f, 3.0f, 4.0f, 1.0f };
+	Quaternion q2 = { 1.0f, 3.0f, 5.0f, 2.0f };
+	Quaternion identity = calculation->IdentityQuaternion();
+	Quaternion conj = calculation->Conjugate(q1);
+	Quaternion inv = calculation->Inverse(q1);
+	Quaternion normal = calculation->Normalize(q1);
+	Quaternion mul1 = calculation->Multiply(q2, q1);
+	Quaternion mul2 = calculation->Multiply(q1, q2);
+	float norm = calculation->Norm(q1);
 	// ウィンドウの×ボタンが押されるまでループ
 	while (Novice::ProcessMessage() == 0) {
 		// フレームの開始
@@ -52,9 +54,13 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
 		///
 		/// ↓描画処理ここから
 		///
-		calculation->MatrixScreenPrintf(0, 0, rotateMatrix0,"rotateMatrix0");
-		calculation->MatrixScreenPrintf(0, calculation->kRowHeight * 5, rotateMatrix1, "rotateMatrix1");
-		calculation->MatrixScreenPrintf(0, calculation->kRowHeight * 10, rotateMatrix2, "rotateMatrix2");
+		calculation->QuaternionScreenPrintf(0, 0, identity,"Identity");
+		calculation->QuaternionScreenPrintf(0, calculation->kRowHeight * 5, conj, "Conjugate");
+		calculation->QuaternionScreenPrintf(0, calculation->kRowHeight * 10, inv, "Inverse");
+		calculation->QuaternionScreenPrintf(0, calculation->kRowHeight * 15, normal, "Nomalize");
+		calculation->QuaternionScreenPrintf(0, calculation->kRowHeight * 20, mul1, "Multiply1");
+		calculation->QuaternionScreenPrintf(0, calculation->kRowHeight * 25, mul2, "Multiply2");
+		Novice::ScreenPrintf(0, calculation->kRowHeight * 30, "Norm:%.03f", norm);
 		///
 		/// ↑描画処理ここまで
 		///

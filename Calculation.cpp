@@ -3,15 +3,15 @@
 #include <numbers> 
 #include<algorithm>
 
-Calculation::Vector3 Calculation::Add(const Vector3& a, const Vector3& b){
+Vector3 Calculation::Add(const Vector3& a, const Vector3& b){
 	return { a.x + b.x, a.y + b.y, a.z + b.z };
 }
 
-Calculation::Vector3 Calculation::Subtract(const Vector3& a, const Vector3& b) {
+Vector3 Calculation::Subtract(const Vector3& a, const Vector3& b) {
 	return { a.x - b.x, a.y - b.y, a.z - b.z };
 }
 
-Calculation::Vector3 Calculation::Multiply(const Vector3& a, float b){
+Vector3 Calculation::Multiply(const Vector3& a, float b){
 	return { a.x * b, a.y * b, a.z * b };
 }
 float Calculation::Dot(const Vector3& a, const Vector3& b) {
@@ -22,7 +22,7 @@ float Calculation::Length(const Vector3& a){
 	return std::sqrt(Dot(a, a));
 }
 
-Calculation::Vector3 Calculation::Normalize(const Vector3& a){
+Vector3 Calculation::Normalize(const Vector3& a){
 	float length = Length(a);
 	if (length == 0) {
 		return { 0, 0, 0 };
@@ -37,7 +37,15 @@ void Calculation::VectorScreenPrintf(int x, int y, const Vector3& vector, const 
 		Novice::ScreenPrintf(x + kColumnWidth * 2, y, "%.03f", vector.z);
 		Novice::ScreenPrintf(x + kColumnWidth * 3, y, "%s", label);
 	}
-Calculation::Matrix4x4 Calculation::Add(const Matrix4x4& a, const Matrix4x4& b)
+
+void Calculation::QuaternionScreenPrintf(int x, int y, const Quaternion& quaternion, const char* label) {
+	Novice::ScreenPrintf(x, y, "%.03f", quaternion.x);
+	Novice::ScreenPrintf(x + kColumnWidth, y, "%.03f", quaternion.y);
+	Novice::ScreenPrintf(x + kColumnWidth * 2, y, "% .03f", quaternion.z);
+	Novice::ScreenPrintf(x + kColumnWidth * 4, y, "%.03f", quaternion.w);
+	Novice::ScreenPrintf(x + kColumnWidth * 6, y, "%s", label);
+}
+Matrix4x4 Calculation::Add(const Matrix4x4& a, const Matrix4x4& b)
 {
 	Matrix4x4 result;
 	for (int i = 0; i < 4; ++i) {
@@ -48,7 +56,7 @@ Calculation::Matrix4x4 Calculation::Add(const Matrix4x4& a, const Matrix4x4& b)
 	return result;
 }
 
-Calculation::Matrix4x4 Calculation::Subtract(const Matrix4x4& a, const Matrix4x4& b){
+Matrix4x4 Calculation::Subtract(const Matrix4x4& a, const Matrix4x4& b){
 	Matrix4x4 result;
 	for (int i = 0; i < 4; ++i) {
 		for (int j = 0; j < 4; ++j) {
@@ -58,7 +66,7 @@ Calculation::Matrix4x4 Calculation::Subtract(const Matrix4x4& a, const Matrix4x4
 	return result;
 }
 
-Calculation::Matrix4x4 Calculation::Multiply(const Matrix4x4& a, const Matrix4x4& b) {
+Matrix4x4 Calculation::Multiply(const Matrix4x4& a, const Matrix4x4& b) {
 	Matrix4x4 result;
 	for (int i = 0; i < 4; ++i) {
 		for (int j = 0; j < 4; ++j) {
@@ -71,7 +79,7 @@ Calculation::Matrix4x4 Calculation::Multiply(const Matrix4x4& a, const Matrix4x4
 	return result;
 }
 
-Calculation::Matrix4x4 Calculation::Inverse(const Matrix4x4& a) {
+Matrix4x4 Calculation::Inverse(const Matrix4x4& a) {
 	Matrix4x4 result;
 	// 逆行列の計算を実装する
 	float det = a.m[0][3] * a.m[1][2] * a.m[2][1] * a.m[3][0] - a.m[0][2] * a.m[1][3] * a.m[2][1] * a.m[3][0] -
@@ -176,7 +184,7 @@ Calculation::Matrix4x4 Calculation::Inverse(const Matrix4x4& a) {
 
 }
 
-Calculation::Matrix4x4 Calculation::Transpose(const Matrix4x4& a) {
+Matrix4x4 Calculation::Transpose(const Matrix4x4& a) {
 	Matrix4x4 result;
 	for (int i = 0; i < 4; ++i) {
 		for (int j = 0; j < 4; ++j) {
@@ -186,7 +194,7 @@ Calculation::Matrix4x4 Calculation::Transpose(const Matrix4x4& a) {
 	return result;
 }
 
-Calculation::Matrix4x4 Calculation::MakeIdentity4x4() {
+Matrix4x4 Calculation::MakeIdentity4x4() {
 	Matrix4x4 result;
 	for (int i = 0; i < 4; ++i) {
 		for (int j = 0; j < 4; ++j) {
@@ -201,7 +209,7 @@ Calculation::Matrix4x4 Calculation::MakeIdentity4x4() {
 	return result;
 }
 
-Calculation::Matrix4x4 Calculation::MakeScaleMatrix(const Vector3& Scale) {
+Matrix4x4 Calculation::MakeScaleMatrix(const Vector3& Scale) {
 	Matrix4x4 result;
 	result.m[0][0] = Scale.x;
 	result.m[0][1] = 0.0f;
@@ -223,7 +231,7 @@ Calculation::Matrix4x4 Calculation::MakeScaleMatrix(const Vector3& Scale) {
 	return result;
 }
 
-Calculation::Matrix4x4 Calculation::MakeTranslationMatrix(const Vector3& Translate){
+Matrix4x4 Calculation::MakeTranslationMatrix(const Vector3& Translate){
 	Matrix4x4 result;
 	result.m[0][0] = 1.0f;
 	result.m[0][1] = 0.0f;
@@ -245,7 +253,7 @@ Calculation::Matrix4x4 Calculation::MakeTranslationMatrix(const Vector3& Transla
 	return result;
 }
 
-Calculation::Vector3 Calculation::Transform(const Vector3& vector,const  Matrix4x4& matrix){
+Vector3 Calculation::Transform(const Vector3& vector,const  Matrix4x4& matrix){
 	Vector3 result;
 	// 行列とベクトルの積を計算
 	result.x = vector.x * matrix.m[0][0] + vector.y * matrix.m[1][0] + vector.z * matrix.m[2][0] + matrix.m[3][0];
@@ -261,7 +269,7 @@ Calculation::Vector3 Calculation::Transform(const Vector3& vector,const  Matrix4
 	return result;
 }
 
-Calculation::Matrix4x4 Calculation::MakeRotationXMatrix(float radian)
+Matrix4x4 Calculation::MakeRotationXMatrix(float radian)
 {
 	Matrix4x4 result;
 
@@ -291,7 +299,7 @@ Calculation::Matrix4x4 Calculation::MakeRotationXMatrix(float radian)
 	return result;
 }
 
-Calculation::Matrix4x4 Calculation::MakeRotationYMatrix(float radian){
+Matrix4x4 Calculation::MakeRotationYMatrix(float radian){
 	Matrix4x4 result;
 
 	float cosRadian = std::cosf(radian);
@@ -320,7 +328,7 @@ Calculation::Matrix4x4 Calculation::MakeRotationYMatrix(float radian){
 	return result;
 }
 
-Calculation::Matrix4x4 Calculation::MakeRotationZMatrix(float radian){
+Matrix4x4 Calculation::MakeRotationZMatrix(float radian){
 	Matrix4x4 result;
 
 	float cosRadian = std::cosf(radian);
@@ -350,7 +358,7 @@ Calculation::Matrix4x4 Calculation::MakeRotationZMatrix(float radian){
 	return result;
 }
 
-Calculation::Matrix4x4 Calculation::MakeAffineMatrix(const Vector3& Scale, const Vector3& Rotate, const Vector3& Translate){
+Matrix4x4 Calculation::MakeAffineMatrix(const Vector3& Scale, const Vector3& Rotate, const Vector3& Translate){
 	Matrix4x4 result;
 	
 	Matrix4x4 scaleMatrix = MakeScaleMatrix(Scale);
@@ -368,7 +376,7 @@ Calculation::Matrix4x4 Calculation::MakeAffineMatrix(const Vector3& Scale, const
 	return result;
 }
 
-Calculation::Matrix4x4 Calculation::MakePerspectiveFovMatrix(float fovY, float aspectRatio, float nearClip, float farCrip){
+Matrix4x4 Calculation::MakePerspectiveFovMatrix(float fovY, float aspectRatio, float nearClip, float farCrip){
 	Matrix4x4 result;
 	
 	result.m[0][0] = (1/aspectRatio)/(fovY/2);
@@ -396,7 +404,7 @@ Calculation::Matrix4x4 Calculation::MakePerspectiveFovMatrix(float fovY, float a
 	return result;
 }
 
-Calculation::Matrix4x4 Calculation::MakeOrthographicMatrix(float left, float top,float right,float bottom, float nearClip, float farClip){
+Matrix4x4 Calculation::MakeOrthographicMatrix(float left, float top,float right,float bottom, float nearClip, float farClip){
 	Matrix4x4 result;
 
 	result.m[0][0] = (2/(right-left));
@@ -423,7 +431,7 @@ Calculation::Matrix4x4 Calculation::MakeOrthographicMatrix(float left, float top
 	return result;
 }
 
-Calculation::Matrix4x4 Calculation::MakeViewportMatrix(float left, float top, float width, float height, float minDepth, float maxDepth){
+Matrix4x4 Calculation::MakeViewportMatrix(float left, float top, float width, float height, float minDepth, float maxDepth){
 	Matrix4x4 result;
 
 	result.m[0][0] = width/2;
@@ -462,7 +470,7 @@ void Calculation::MatrixScreenPrintf(int x, int y, const Matrix4x4& matrix, cons
 
 	}
 }
-Calculation::Vector3 Calculation::Cross(const Vector3& a, const Vector3& b){
+Vector3 Calculation::Cross(const Vector3& a, const Vector3& b){
 	Vector3 result;
 	result.x = a.y * b.z - a.z * b.y;
 	result.y = a.z * b.x - a.x * b.z;
@@ -544,7 +552,7 @@ void Calculation::DrawGrid(const Matrix4x4& viewProjectionMatrix, const Matrix4x
 
 }
 
-Calculation::Vector3 Calculation::Project(const Vector3& v1, const Vector3& v2){
+Vector3 Calculation::Project(const Vector3& v1, const Vector3& v2){
 	float v2LenSq = Dot(v2, v2);
 
 	if (v2LenSq == 0.0f) {
@@ -555,7 +563,7 @@ Calculation::Vector3 Calculation::Project(const Vector3& v1, const Vector3& v2){
 	return Multiply(v2, t);
 }
 
-Calculation::Vector3 Calculation::Closestpoint(const Vector3& point, const Segment& segment){
+Vector3 Calculation::Closestpoint(const Vector3& point, const Segment& segment){
 	Vector3 toPoint = Subtract(point, segment.origin);
 	float segLenSq = Dot(segment.diff, segment.diff);
 	if (segLenSq == 0.0f) {
@@ -606,7 +614,7 @@ bool Calculation::IsCollision(const AABB& aabb, const Segment& segment){
 	return true;
 }
 
-Calculation::Vector3 Calculation::Perpendicular(const Vector3& vector) {
+Vector3 Calculation::Perpendicular(const Vector3& vector) {
 	if (std::abs(vector.x) > 1e-6f || std::abs(vector.y) > 1e-6f) { // Z軸と揃っていない場合
 		return { -vector.y, vector.x, 0.0f };
 	}
@@ -614,9 +622,9 @@ Calculation::Vector3 Calculation::Perpendicular(const Vector3& vector) {
 }
 
 void Calculation::DrawPlane(const Plane& plane, const Matrix4x4& viewProjectionMatrix, const Matrix4x4& viewportMatrix, uint32_t color){
-	Calculation::Vector3 center = Multiply(plane.normal, plane.distance);
+	Vector3 center = Multiply(plane.normal, plane.distance);
 
-	Calculation::Vector3 perpendiculars[4];
+	Vector3 perpendiculars[4];
 
 	// まず、法線に直交する一つのベクトルを生成し、正規化します。
 	// Perpendicular関数が正しく直交ベクトルを返すことが前提です。
@@ -655,7 +663,7 @@ void Calculation::DrawPlane(const Plane& plane, const Matrix4x4& viewProjectionM
 	Novice::DrawLine((int)transformedPoints[3].x, (int)transformedPoints[3].y, (int)transformedPoints[0].x, (int)transformedPoints[0].y, color);
 }
 
-Calculation::PlaneSegmentCollisionInfo Calculation::GetPlaneSegmentCollision(const Segment& segment, const Plane& plane) {
+PlaneSegmentCollisionInfo Calculation::GetPlaneSegmentCollision(const Segment& segment, const Plane& plane) {
 	PlaneSegmentCollisionInfo info;
 	info.hit = false;
 	info.t = -1.0f;
@@ -739,7 +747,7 @@ void Calculation::DrawAABB(const AABB& aabb, Matrix4x4& viewProjectionMatrix, Ma
 
 }
 
-Calculation::Vector3 Calculation::Lerp(const Vector3& v1, const Vector3& v2, float t){
+Vector3 Calculation::Lerp(const Vector3& v1, const Vector3& v2, float t){
 	return {
 			v1.x + (v2.x - v1.x) * t,
 			v1.y + (v2.y - v1.y) * t,
@@ -771,16 +779,16 @@ void Calculation::DrawBezier(const Vector3& controlPoint0, const Vector3& contro
 	}
 
 	for (int i = 0; i < 3; ++i){
-		Calculation::Vector3 ndc = Transform(points[i], viewProjectionMatrix);
+		Vector3 ndc = Transform(points[i], viewProjectionMatrix);
 
-		Calculation::Vector3 screen = Transform(ndc, viewportMatrix);
+		Vector3 screen = Transform(ndc, viewportMatrix);
 
 		Novice::DrawEllipse(static_cast<int>(screen.x), static_cast<int>(screen.y),
 			static_cast<int>(3.0f), static_cast<int>(3.0f), 0.0f, 0x000000FF, kFillModeSolid);
 	}
 }
 
-Calculation::Matrix4x4 Calculation::MakeRotateAxisAngle(const Vector3& axis, float angle){
+Matrix4x4 Calculation::MakeRotateAxisAngle(const Vector3& axis, float angle){
 	Matrix4x4 result;
 	Vector3 normalizedAxis = Normalize(axis);
 
@@ -815,7 +823,7 @@ Calculation::Matrix4x4 Calculation::MakeRotateAxisAngle(const Vector3& axis, flo
 	return result;
 }
 
-Calculation::Matrix4x4 Calculation::DirectionToDirection(const Vector3& from, const Vector3& to) {
+Matrix4x4 Calculation::DirectionToDirection(const Vector3& from, const Vector3& to) {
 	Vector3 normalizedFrom = Normalize(from);
 	Vector3 normalizedTo = Normalize(to);
 
@@ -850,6 +858,49 @@ Calculation::Matrix4x4 Calculation::DirectionToDirection(const Vector3& from, co
 	}
 	rotationAxis = Normalize(rotationAxis);
 	return MakeRotateAxisAngle(rotationAxis, angle);
+}
+
+Quaternion Calculation::Multiply(const Quaternion& lhs, const Quaternion& rhs)
+{
+	return Quaternion(
+		rhs.w * lhs.x + rhs.x * lhs.w + rhs.y * lhs.z - rhs.z * lhs.y,
+		rhs.w * lhs.y - rhs.x * lhs.z + rhs.y * lhs.w + rhs.z * lhs.x,
+		rhs.w * lhs.z + rhs.x * lhs.y - rhs.y * lhs.x + rhs.z * lhs.w,
+		rhs.w * lhs.w - rhs.x * lhs.x - rhs.y * lhs.y - rhs.z * lhs.z
+	);
+}
+
+Quaternion Calculation::IdentityQuaternion(){
+	return Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
+}
+
+Quaternion Calculation::Conjugate(const Quaternion& quaternion)
+{
+	return Quaternion(-quaternion.x, -quaternion.y, -quaternion.z, quaternion.w);
+}
+
+Quaternion Calculation::Normalize(const Quaternion& quaternion)
+{
+	float norm = Norm(quaternion);
+	if (norm == 0.0f) {
+		return Quaternion(0.0f, 0.0f, 0.0f, 0.0f); // またはエラーハンドリング
+	}
+	return quaternion * (1.0f / norm);
+}
+
+Quaternion Calculation::Inverse(const Quaternion& quaternion)
+{
+	float normSq = quaternion.x * quaternion.x + quaternion.y * quaternion.y + quaternion.z * quaternion.z + quaternion.w * quaternion.w;
+	if (normSq == 0.0f) {
+		return Quaternion(0.0f, 0.0f, 0.0f, 0.0f); // またはエラーハンドリング
+	}
+	Quaternion conjugate = Conjugate(quaternion);
+	return conjugate * (1.0f / normSq);
+}
+
+float Calculation::Norm(const Quaternion& quaternion)
+{
+	return std::sqrt(quaternion.x * quaternion.x + quaternion.y * quaternion.y + quaternion.z * quaternion.z + quaternion.w * quaternion.w);
 }
 
 
