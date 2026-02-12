@@ -972,6 +972,54 @@ Matrix4x4 Calculation::MakeRotateMatrix(const Quaternion& quaternion)
 	return result;
 }
 
+Quaternion Calculation::Slerp(const Quaternion& q0, const Quaternion& q1, float t){
+	Quaternion start = Normalize(q0);
+	Quaternion end = Normalize(q1);
+
+	float dot = start.x * end.x + start.y * end.y + start.z * end.z + start.w * end.w;
+
+	if (dot < 0.0f) {
+		end.x = -end.x;
+		end.y = -end.y;
+		end.z = -end.z;
+		end.w = -end.w;
+		dot = -dot;
+	}
+
+	const float kDotThreshold = 0.9995f;
+	if (dot > kDotThreshold) {
+	
+		return Quaternion(
+			start.x + t * (end.x - start.x),
+			start.y + t * (end.y - start.y),
+			start.z + t * (end.z - start.z),
+			start.w + t * (end.w - start.w)
+		);
+	}
+
+	float theta = std::acos(dot);
+	float sinTheta = std::sin(theta);
+
+	if (std::abs(sinTheta) < 1e-6f) { 
+		return Quaternion(
+			start.x + t * (end.x - start.x),
+			start.y + t * (end.y - start.y),
+			start.z + t * (end.z - start.z),
+			start.w + t * (end.w - start.w)
+		);
+	}
+
+	float scale0 = std::sin((1.0f - t) * theta) / sinTheta;
+	float scale1 = std::sin(t * theta) / sinTheta;
+
+	return Quaternion(
+		scale0 * start.x + scale1 * end.x,
+		scale0 * start.y + scale1 * end.y,
+		scale0 * start.z + scale1 * end.z,
+		scale0 * start.w + scale1 * end.w
+	);
+}
+
 
 
 
