@@ -22,15 +22,11 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
 
 	Calculation* calculation = new Calculation();
 
-	Quaternion q1 = { 2.0f, 3.0f, 4.0f, 1.0f };
-	Quaternion q2 = { 1.0f, 3.0f, 5.0f, 2.0f };
-	Quaternion identity = calculation->IdentityQuaternion();
-	Quaternion conj = calculation->Conjugate(q1);
-	Quaternion inv = calculation->Inverse(q1);
-	Quaternion normal = calculation->Normalize(q1);
-	Quaternion mul1 = calculation->Multiply(q2, q1);
-	Quaternion mul2 = calculation->Multiply(q1, q2);
-	float norm = calculation->Norm(q1);
+	Quaternion rotation = calculation->MakeRotateAxisAngleQuaternion(calculation->Normalize(Vector3{ 1.0f,0.4f,-0.2f }), 0.45f);
+	Vector3 pointY = { 2.1f,-0.9f,1.3f };
+	Matrix4x4 rotateMatrix = calculation->MakeRotateMatrix(rotation);
+	Vector3 rotateByQuaternion = calculation->RotateVector(pointY, rotation);
+	Vector3 rotateByMatrix = calculation->Transform(pointY, rotateMatrix);
 	// ウィンドウの×ボタンが押されるまでループ
 	while (Novice::ProcessMessage() == 0) {
 		// フレームの開始
@@ -54,13 +50,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
 		///
 		/// ↓描画処理ここから
 		///
-		calculation->QuaternionScreenPrintf(0, 0, identity,"Identity");
-		calculation->QuaternionScreenPrintf(0, calculation->kRowHeight * 5, conj, "Conjugate");
-		calculation->QuaternionScreenPrintf(0, calculation->kRowHeight * 10, inv, "Inverse");
-		calculation->QuaternionScreenPrintf(0, calculation->kRowHeight * 15, normal, "Nomalize");
-		calculation->QuaternionScreenPrintf(0, calculation->kRowHeight * 20, mul1, "Multiply1");
-		calculation->QuaternionScreenPrintf(0, calculation->kRowHeight * 25, mul2, "Multiply2");
-		Novice::ScreenPrintf(0, calculation->kRowHeight * 30, "Norm:%.03f", norm);
+		calculation->QuaternionScreenPrintf(0, 0, rotation,":rotation");
+		calculation->MatrixScreenPrintf(0, calculation->kRowHeight * 1, rotateMatrix, "rotateMatrix");
+		calculation->VectorScreenPrintf(0, calculation->kRowHeight * 6, rotateByQuaternion, ": rotateByQuaternion");
+		calculation->VectorScreenPrintf(0, calculation->kRowHeight * 7, rotateByMatrix, ": rotateByMatrix");
 		///
 		/// ↑描画処理ここまで
 		///

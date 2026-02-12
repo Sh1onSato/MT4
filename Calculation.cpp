@@ -33,7 +33,7 @@ Vector3 Calculation::Normalize(const Vector3& a){
 
 void Calculation::VectorScreenPrintf(int x, int y, const Vector3& vector, const char* label){
 		Novice::ScreenPrintf(x, y, "%.03f", vector.x);
-		Novice::ScreenPrintf(x + kColumnWidth, y, "x:%.03f", vector.y);
+		Novice::ScreenPrintf(x + kColumnWidth, y, "%.03f", vector.y);
 		Novice::ScreenPrintf(x + kColumnWidth * 2, y, "%.03f", vector.z);
 		Novice::ScreenPrintf(x + kColumnWidth * 3, y, "%s", label);
 	}
@@ -863,10 +863,10 @@ Matrix4x4 Calculation::DirectionToDirection(const Vector3& from, const Vector3& 
 Quaternion Calculation::Multiply(const Quaternion& lhs, const Quaternion& rhs)
 {
 	return Quaternion(
-		rhs.w * lhs.x + rhs.x * lhs.w + rhs.y * lhs.z - rhs.z * lhs.y,
-		rhs.w * lhs.y - rhs.x * lhs.z + rhs.y * lhs.w + rhs.z * lhs.x,
-		rhs.w * lhs.z + rhs.x * lhs.y - rhs.y * lhs.x + rhs.z * lhs.w,
-		rhs.w * lhs.w - rhs.x * lhs.x - rhs.y * lhs.y - rhs.z * lhs.z
+		lhs.w * rhs.x + lhs.x * rhs.w + lhs.y * rhs.z - lhs.z * rhs.y,
+		lhs.w * rhs.y - lhs.x * rhs.z + lhs.y * rhs.w + lhs.z * rhs.x,
+		lhs.w * rhs.z + lhs.x * rhs.y - lhs.y * rhs.x + lhs.z * rhs.w,
+		lhs.w * rhs.w - lhs.x * rhs.x - lhs.y * rhs.y - lhs.z * rhs.z
 	);
 }
 
@@ -877,6 +877,11 @@ Quaternion Calculation::IdentityQuaternion(){
 Quaternion Calculation::Conjugate(const Quaternion& quaternion)
 {
 	return Quaternion(-quaternion.x, -quaternion.y, -quaternion.z, quaternion.w);
+}
+
+float Calculation::Norm(const Quaternion& quaternion)
+{
+	return std::sqrt(quaternion.x * quaternion.x + quaternion.y * quaternion.y + quaternion.z * quaternion.z + quaternion.w * quaternion.w);
 }
 
 Quaternion Calculation::Normalize(const Quaternion& quaternion)
@@ -898,9 +903,75 @@ Quaternion Calculation::Inverse(const Quaternion& quaternion)
 	return conjugate * (1.0f / normSq);
 }
 
-float Calculation::Norm(const Quaternion& quaternion)
+Quaternion Calculation::MakeRotateAxisAngleQuaternion(const Vector3& axis, float angle)
 {
-	return std::sqrt(quaternion.x * quaternion.x + quaternion.y * quaternion.y + quaternion.z * quaternion.z + quaternion.w * quaternion.w);
+	Vector3 normalizedAxis = Normalize(axis);
+	float halfAngle = angle / 2.0f;
+	float sinHalfAngle = std::sin(halfAngle);
+	float cosHalfAngle = std::cos(halfAngle);
+
+	return Quaternion(
+		normalizedAxis.x * sinHalfAngle,
+		normalizedAxis.y * sinHalfAngle,
+		normalizedAxis.z * sinHalfAngle,
+		cosHalfAngle
+	);
 }
+
+Vector3 Calculation::RotateVector(const Vector3& vector, const Quaternion& quaternion)
+{
+	// 入力クォータニオンを正規化する
+	Quaternion normalizedQuat = Normalize(quaternion);
+
+	// ベクトルを純粋クォータニオンとして表現
+	Quaternion vecQuat(vector.x, vector.y, vector.z, 0.0f);
+
+	// 回転後の純粋クォータニオンを計算: q * v * q_inv
+	// ここでは正規化されたクォータニオンを使用
+	Quaternion rotatedQuat = Multiply(Multiply(normalizedQuat, vecQuat), Inverse(normalizedQuat));
+
+	// 純粋クォータニオンからベクトル成分を取り出す
+	return Vector3(rotatedQuat.x, rotatedQuat.y, rotatedQuat.z);
+}
+
+Matrix4x4 Calculation::MakeRotateMatrix(const Quaternion& quaternion)
+{
+	Matrix4x4 result;
+
+	float x2 = quaternion.x * quaternion.x;
+	float y2 = quaternion.y * quaternion.y;
+	float z2 = quaternion.z * quaternion.z;
+	float xy = quaternion.x * quaternion.y;
+	float xz = quaternion.x * quaternion.z;
+	float yz = quaternion.y * quaternion.z;
+	float wx = quaternion.w * quaternion.x;
+	float wy = quaternion.w * quaternion.y;
+	float wz = quaternion.w * quaternion.z;
+
+	result.m[0][0] = 1.0f - 2.0f * (y2 + z2);
+	result.m[0][1] = 2.0f * (xy + wz);
+	result.m[0][2] = 2.0f * (xz - wy);
+	result.m[0][3] = 0.0f;
+
+	result.m[1][0] = 2.0f * (xy - wz);
+	result.m[1][1] = 1.0f - 2.0f * (x2 + z2);
+	result.m[1][2] = 2.0f * (yz + wx);
+	result.m[1][3] = 0.0f;
+
+	result.m[2][0] = 2.0f * (xz + wy);
+	result.m[2][1] = 2.0f * (yz - wx);
+	result.m[2][2] = 1.0f - 2.0f * (x2 + y2);
+	result.m[2][3] = 0.0f;
+
+	result.m[3][0] = 0.0f;
+	result.m[3][1] = 0.0f;
+	result.m[3][2] = 0.0f;
+	result.m[3][3] = 1.0f;
+
+	// 生成された回転行列を転置して返す
+	return result;
+}
+
+
 
 
